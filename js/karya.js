@@ -43,7 +43,7 @@ var KARYA = {
   /* Folder 04: Poster */
   poster: {
     gambar: [
-      // 'poster-1.png',
+      'Cover Social Media Design.png',
     ],
     video: [],
   },
