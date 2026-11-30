@@ -664,7 +664,7 @@ footer { color: var(--muted); font-size: .9rem; padding: 24px 0 40px; }
 @media (prefers-reduced-motion: reduce) { .sw-note { animation: none; } }
 
 /* =====================================================================
-   DESAIN FEED (paling bawah folder 02): "And feeds design..." + silinder poster yang berputar saat di-scroll
+   DESAIN FEED (paling bawah folder 02): silinder poster yang langsung tampil & berputar saat di-scroll
    Gerakannya dihitung di js/script.js (bagian "Desain feed"). Di sini hanya tampilan.
    Ukuran kartu (--cw/--ch) diisi otomatis oleh JS mengikuti ukuran layar.
    ===================================================================== */
@@ -677,10 +677,6 @@ footer { color: var(--muted); font-size: .9rem; padding: 24px 0 40px; }
 .fd-glow.g1 { left: -12%; bottom: -22%; width: 56vmax; height: 56vmax; background: radial-gradient(closest-side, rgba(255,92,64,.55), rgba(242,45,170,.28) 55%, transparent 100%); }
 .fd-glow.g2 { right: -14%; top: -26%; width: 60vmax; height: 60vmax; background: radial-gradient(closest-side, rgba(43,69,255,.5), rgba(177,76,255,.26) 55%, transparent 100%); }
 .fd-floor { position: absolute; left: 50%; top: 66%; width: 86vmin; height: 20vmin; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.11), rgba(255,255,255,0)); }
-/* judul */
-.fd-title { position: absolute; left: 50%; top: 50%; z-index: 2; width: min(94%, 1500px); margin: 0; text-align: center; transform: translate(-50%, -50%); font: italic 400 clamp(54px, 12.5vw, 210px)/.98 var(--serif); letter-spacing: -.02em; color: var(--ink); pointer-events: none; will-change: transform, opacity, filter; }
-.fd-title .w { display: inline-block; will-change: transform, opacity, filter; }
-.js .fd-title .w { opacity: 0; }                                        /* dikendalikan JS (muncul kata demi kata saat bagian ini masuk layar) */
 /* silinder: .fd-fx (efek blur/pecah warna) > .fd-persp (perspektif) > .fd-tilt (kemiringan kamera) > .fd-ring (kartu) */
 .fd-fx { position: absolute; inset: 0; z-index: 1; }
 .fd-persp { position: absolute; inset: 0; perspective: 1800px; perspective-origin: 50% 50%; }
