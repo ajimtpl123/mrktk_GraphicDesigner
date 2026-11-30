@@ -772,3 +772,8 @@ img { max-width: 100%; }
 @media (max-width: 700px) { .edu-sec { margin-top: 80px; } }
 @media (prefers-reduced-motion: reduce) { .edu-card { transition: none; } .edu-card:hover::before { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+
+/* Folder 04 (Feed Design & Posters Design): halaman penuh berisi silinder poster */
+#showcase-poster { flex-direction: column; background: var(--bg, #0D0D0E); }
+#showcase-poster .sc-x { box-shadow: 0 0 0 2px #fff; }
