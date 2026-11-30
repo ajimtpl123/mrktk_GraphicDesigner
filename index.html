@@ -225,11 +225,10 @@
           <span class="f-btn">Open folder &rarr;</span>
         </div>
       </a>
-      <a class="folder" href="#" data-folder="poster" style="--i:3; --c1:#FFD60A; --c2:#FF4D00; --fg:#0D0D0E; --fg2:#FFFFFF">
+      <a class="folder" href="#" data-showcase="poster" style="--i:3; --c1:#FFD60A; --c2:#FF4D00; --fg:#0D0D0E; --fg2:#FFFFFF">
         <span class="f-tab">Folder 04</span>
         <div class="f-media">
-          <!-- <img decoding="async" loading="lazy" src="images/poster.jpg" alt="Poster"> -->
-          <span class="ph">Coming soon</span>
+          <img decoding="async" loading="lazy" src="images/karya/Cover Social Media Design.png" alt="Feed Design &amp; Posters Design">
         </div>
         <div class="f-text">
           <h3>Feed Design &amp; Posters Design</h3>
@@ -441,7 +440,29 @@
       <div class="sc-pills"><span>Logo Design &amp; Social Media</span><span>Freelance Project</span></div>
     </div>
   </div>
-  <!-- ===== DESAIN FEED (paling bawah folder ini, di bawah Variety Coffee) =====
+  <div class="gp" role="dialog" aria-modal="true" aria-label="Item preview" hidden>
+    <div class="gp-bg" data-gp-close></div>
+    <button class="gp-x" type="button" data-gp-close aria-label="Close preview">&times;</button>
+    <div class="gp-box">
+      <div class="gp-art"></div>
+      <p class="gp-cap"><span class="gp-g"></span><b class="gp-t"></b></p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= BAGIAN MERCH (sekarang satu halaman dengan Clothing, disusun atas-bawah) (stiker, tote bag, topi, bucket hat, lanyard) =================
+     CARA KERJA (v16): foto latar = foto utuh yang sudah berisi semua barang (images/merch/goods/scene-bg.webp, teksnya sudah dihapus karena teks tampil dari HTML).
+       Tiap barang punya layer terpisah (scene-*.webp) yang TERSEMBUNYI saat diam; saat di-hover layer muncul tepat di atas barangnya, membesar sedikit + outer glow (sama seperti kaos di Clothing).
+     GANTI GAMBAR: timpa file dengan nama yang SAMA di images/merch/goods/
+       scene-bg.webp = foto latar utuh (1401x800), scene-tote-white/cap/hat/tote-black/lanyard.webp = layer tiap barang (PNG/WEBP transparan, posisi di foto harus sama persis),
+       scene-basket.webp = layer keranjang (sudah termasuk stiker di dalamnya), scene-basket-glow.webp = glow keranjang (hanya di luar siluet),
+       sticker-*.webp, tote-*.webp, cap.webp, bucket-hat-*.webp = gambar preview yang muncul saat item diklik
+     GANTI TEKS: ubah isi data-text (teks yang "diketik") DAN kalimat yang sama persis di dalam tag <p class="sc-type">
+     TAMBAH ITEM: salin satu baris <button class="gd-hot" ...>, ubah data-gp-img (gambar preview; pisahkan dengan | kalau lebih dari satu),
+       data-gp-group (kategori), data-gp-title (nama), lalu atur posisinya lewat --x --y (titik tengah) dan --w --h (ukuran) dalam persen. -->
+<div class="sc" id="showcase-poster" data-hash="#feed-poster" role="dialog" aria-modal="true" aria-label="Feed Design &amp; Posters Design" hidden>
+  <button class="sc-x" type="button">&larr; Back to work</button>
+  <!-- ===== DESAIN FEED (sekarang ada di folder 04: Feed Design & Posters Design) =====
        Ruang hitam bertulisan "And feeds design..." lalu poster tersusun melingkar (silinder) yang berputar 360 derajat mengikuti scroll,
        kemudian menampilkan detail tiap poster satu per satu (poster di depan menghadap layar dan membesar). Semua dihitung di js/script.js (cari "Desain feed").
        GANTI/TAMBAH POSTER: gambar ada di images/feeds/ (feed-01.webp ... urut). Tambah/hapus/pindahkan blok kartu (satu <div class="fd-card"> per poster, tulis alamat gambar kecil di data-src & gambar besar di data-hi); jumlah & urutan mengikuti blok.
@@ -497,26 +518,8 @@
       </div>
     </div>
   </section>
-  <div class="gp" role="dialog" aria-modal="true" aria-label="Item preview" hidden>
-    <div class="gp-bg" data-gp-close></div>
-    <button class="gp-x" type="button" data-gp-close aria-label="Close preview">&times;</button>
-    <div class="gp-box">
-      <div class="gp-art"></div>
-      <p class="gp-cap"><span class="gp-g"></span><b class="gp-t"></b></p>
-    </div>
-  </div>
 </div>
 
-<!-- ================= BAGIAN MERCH (sekarang satu halaman dengan Clothing, disusun atas-bawah) (stiker, tote bag, topi, bucket hat, lanyard) =================
-     CARA KERJA (v16): foto latar = foto utuh yang sudah berisi semua barang (images/merch/goods/scene-bg.webp, teksnya sudah dihapus karena teks tampil dari HTML).
-       Tiap barang punya layer terpisah (scene-*.webp) yang TERSEMBUNYI saat diam; saat di-hover layer muncul tepat di atas barangnya, membesar sedikit + outer glow (sama seperti kaos di Clothing).
-     GANTI GAMBAR: timpa file dengan nama yang SAMA di images/merch/goods/
-       scene-bg.webp = foto latar utuh (1401x800), scene-tote-white/cap/hat/tote-black/lanyard.webp = layer tiap barang (PNG/WEBP transparan, posisi di foto harus sama persis),
-       scene-basket.webp = layer keranjang (sudah termasuk stiker di dalamnya), scene-basket-glow.webp = glow keranjang (hanya di luar siluet),
-       sticker-*.webp, tote-*.webp, cap.webp, bucket-hat-*.webp = gambar preview yang muncul saat item diklik
-     GANTI TEKS: ubah isi data-text (teks yang "diketik") DAN kalimat yang sama persis di dalam tag <p class="sc-type">
-     TAMBAH ITEM: salin satu baris <button class="gd-hot" ...>, ubah data-gp-img (gambar preview; pisahkan dengan | kalau lebih dari satu),
-       data-gp-group (kategori), data-gp-title (nama), lalu atur posisinya lewat --x --y (titik tengah) dan --w --h (ukuran) dalam persen. -->
 <div class="sc" id="showcase-merch" data-hash="#merch" role="dialog" aria-modal="true" aria-label="Merch and clothing design" hidden>
   <button class="sc-x" type="button">&larr; Back to work</button>
   <!-- RUNNING TEXT atas: judul bagian Clothing Design (desain sama dengan running text di Broadcast & Social). GANTI tulisan: ubah CLOTHING DESIGN di dalam tiap <span> -->
