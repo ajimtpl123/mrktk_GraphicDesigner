@@ -932,8 +932,8 @@ if (hasMouse) {
 [].forEach.call(document.querySelectorAll('.wl-logo'), function (w) { var i = w.querySelector('img'); function s() { w.style.setProperty('--lg', 'url("' + i.src + '")'); } s(); });
 
 /* =====================================================================
-   Desain feed (paling bawah folder 02): "And feeds design..." -> silinder poster berputar -> detail tiap poster
-   Semua dikendalikan oleh scroll di dalam folder (#showcase-wl). Tidak butuh library lain.
+   Desain feed (folder 04: Feed Design & Posters Design): "And feeds design..." -> silinder poster berputar -> detail tiap poster
+   Semua dikendalikan oleh scroll di dalam folder (#showcase-poster). Tidak butuh library lain.
    Alur (satuan "layar" = tinggi layar yang di-scroll):
      0 - 0.9     judul memudar ke atas, poster merakit diri jadi silinder
      0.45 - 3.0  silinder berputar PERSIS 360 derajat
@@ -942,7 +942,7 @@ if (hasMouse) {
    Angka yang boleh diubah ada di bagian "ATUR DI SINI".
    ===================================================================== */
 (function () {
-  var sc = document.getElementById('showcase-wl'); if (!sc) return;
+  var sc = document.getElementById('showcase-poster'); if (!sc) return;
   var root = sc.querySelector('.fd'); if (!root) return;
   var track = root.querySelector('.fd-track'), pin = root.querySelector('.fd-pin'),
       title = root.querySelector('.fd-title'), words = [].slice.call(root.querySelectorAll('.fd-title .w')),
