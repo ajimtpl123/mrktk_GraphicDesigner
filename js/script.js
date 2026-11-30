@@ -932,11 +932,11 @@ if (hasMouse) {
 [].forEach.call(document.querySelectorAll('.wl-logo'), function (w) { var i = w.querySelector('img'); function s() { w.style.setProperty('--lg', 'url("' + i.src + '")'); } s(); });
 
 /* =====================================================================
-   Desain feed (folder 04: Feed Design & Posters Design): "And feeds design..." -> silinder poster berputar -> detail tiap poster
+   Desain feed (folder 04: Feed Design & Posters Design): silinder poster langsung tampil -> berputar -> detail tiap poster
    Semua dikendalikan oleh scroll di dalam folder (#showcase-poster). Tidak butuh library lain.
    Alur (satuan "layar" = tinggi layar yang di-scroll):
-     0 - 0.9     judul memudar ke atas, poster merakit diri jadi silinder
-     0.45 - 3.0  silinder berputar PERSIS 360 derajat
+     (waktu)     begitu folder dibuka, poster terbang masuk & merakit jadi silinder otomatis (INTRO_MS)
+     0 - 3.0     silinder berputar PERSIS 360 derajat
      2.5 - 3.0   kamera turun, poster pertama menghadap layar & membesar
      3.0 - ...   detail: tiap poster bergantian maju ke depan, menghadap layar, jauh lebih besar dari yang lain
    Angka yang boleh diubah ada di bagian "ATUR DI SINI".
@@ -945,7 +945,6 @@ if (hasMouse) {
   var sc = document.getElementById('showcase-poster'); if (!sc) return;
   var root = sc.querySelector('.fd'); if (!root) return;
   var track = root.querySelector('.fd-track'), pin = root.querySelector('.fd-pin'),
-      title = root.querySelector('.fd-title'), words = [].slice.call(root.querySelectorAll('.fd-title .w')),
       fx = root.querySelector('.fd-fx'), persp = root.querySelector('.fd-persp'), tilt = root.querySelector('.fd-tilt'),
       cards = [].slice.call(root.querySelectorAll('.fd-card')), count = root.querySelector('.fd-count'),
       countB = root.querySelector('.fd-count b'), hint = root.querySelector('.fd-hint'),
@@ -955,8 +954,8 @@ if (hasMouse) {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- ATUR DI SINI ---------- */
-  var T_ASM = 0.9;        // lama poster merakit jadi silinder
-  var T_SPIN0 = 0.45;     // mulai berputar
+    var INTRO_MS = 1700;    // lama animasi poster terbang masuk & merakit jadi silinder saat folder dibuka (otomatis, tanpa scroll)
+  var T_SPIN0 = 0;        // mulai berputar (0 = langsung saat mulai di-scroll)
   var T_SPIN1 = 3.0;      // selesai berputar 360 derajat (sekaligus awal bagian detail)
   var T_D0 = 2.5;         // mulai turun kamera & poster pertama maju
   var PER = 0.42;         // jarak scroll untuk tiap poster di bagian detail (makin besar = makin lama tiap poster)
@@ -968,6 +967,7 @@ if (hasMouse) {
   var total = T_SPIN1 + (N - 1 + 0.7) * PER + T_END;
   var G = { w: 0, h: 0, ch: 0, cw: 0, Rc: 0, zp: 0, sp: 1, P: 1800, tilt: TILT_D, rs: 1.8 };
   var cur = 0, prevCur = 0, last = 0, raf = 0, parked = false, inited = false;
+  var asm = 0, introT0 = -1;                             // asm: 0 -> 1 progres animasi masuk (berdasarkan waktu)
   var cache = [];                                        // opacity terakhir tiap kartu (hemat tulis style)
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1001,21 +1001,11 @@ if (hasMouse) {
   }
 
   function draw(u, vel) {
-    // ----- judul -----
-    var ei = clamp(u + 1, 0, 1), tp = clamp(u / 0.75, 0, 1);
-    for (var k = 0; k < words.length; k++) {
-      var a = ss((ei - 0.3 - k * 0.14) / 0.34), st = words[k].style;
-      st.opacity = a; st.transform = 'translateY(' + ((1 - a) * 28).toFixed(1) + 'px)'; st.filter = a >= 1 ? 'none' : 'blur(' + ((1 - a) * 14).toFixed(1) + 'px)';
-    }
-    title.style.opacity = (1 - ss(tp)).toFixed(3);
-    title.style.transform = 'translate(-50%,-50%) translateY(' + (-tp * 0.1 * G.h).toFixed(1) + 'px) scale(' + (1 + tp * 0.14).toFixed(3) + ')';
-    title.style.filter = tp > 0.02 ? 'blur(' + (tp * 14).toFixed(1) + 'px)' : 'none';
     // ----- latar bergeser pelan -----
     glow1.style.transform = 'translate3d(' + (u * 16).toFixed(1) + 'px,' + (-u * 12).toFixed(1) + 'px,0)';
     glow2.style.transform = 'translate3d(' + (-u * 14).toFixed(1) + 'px,' + (u * 10).toFixed(1) + 'px,0)';
     // ----- silinder -----
-    fx.style.visibility = u > 0.01 ? 'visible' : 'hidden';
-    var asm = easeOut(u / T_ASM);
+    fx.style.visibility = 'visible';
     floor.style.opacity = asm.toFixed(2);
     var d = ss((u - T_D0) / (T_SPIN1 - T_D0));                          // 0 = silinder, 1 = mode detail
     var theta, idx = 0;
@@ -1030,7 +1020,7 @@ if (hasMouse) {
     var RS = lerp(1, G.rs, d), CS = lerp(1, 0.8, d), P = G.P;
     for (var i = 0; i < N; i++) {
       var phi = (((i * STEP + theta) % 360) + 540) % 360 - 180, pr = phi * RAD;
-      var aA = clamp(asm * 1.5 - (i / N) * 0.5, 0, 1);                    // tiap poster merakit bergantian
+      var aA = clamp(asm * 1.5 - (i / N) * 0.5, 0, 1);                    // tiap poster masuk bergantian
       var rr = G.Rc * RS * lerp(0.25, 1, aA);
       var x = rr * Math.sin(pr), z = rr * Math.cos(pr), y = (1 - aA) * 0.18 * G.h;
       var psi = phi - 90, s = lerp(0.55, 1, aA) * CS;
@@ -1051,7 +1041,7 @@ if (hasMouse) {
     // ----- penghitung & petunjuk scroll -----
     if (d > 0.05) wantHi(Math.round(idx));
     count.style.opacity = d.toFixed(2); countB.textContent = pad(Math.min(N, Math.round(idx) + 1));
-    hint.style.opacity = (clamp((ei - 0.85) / 0.15, 0, 1) * (1 - clamp(u / 0.35, 0, 1))).toFixed(2);
+    hint.style.opacity = (1 - clamp(u / 0.35, 0, 1)).toFixed(2);
   }
 
   function frame(t) {
@@ -1061,13 +1051,15 @@ if (hasMouse) {
     var target = (sr.top - tr.top) / G.h;
     var dt = last ? Math.min((t - last) / 1000, 0.1) : 0.016; last = t;
     if (!inited) { cur = target; inited = true; }
+    if (introT0 < 0) introT0 = t;
+    asm = reduce ? 1 : easeOut((t - introT0) / INTRO_MS);
     prevCur = cur;
     cur = (reduce || sc.hasAttribute('data-fd-instant')) ? target : cur + (target - cur) * (1 - Math.exp(-dt * 9));
     if (Math.abs(target - cur) < 0.0004) cur = target;
     var vel = dt > 0 ? (cur - prevCur) / dt : 0;
     if (cur < -1.4 || cur > total + 1) { if (!parked) park(); }          // jauh dari layar: tidak perlu dihitung
     else { parked = false; draw(cur, vel); }
-    if (cur !== target || Math.abs(vel) > 0.01) raf = requestAnimationFrame(frame); else last = 0;
+    if (cur !== target || Math.abs(vel) > 0.01 || asm < 1) raf = requestAnimationFrame(frame); else last = 0;
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 
@@ -1087,6 +1079,8 @@ if (hasMouse) {
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) loadImgs(); }, { root: sc, rootMargin: '400% 0px 400% 0px' }).observe(root);
   else loadImgs();
 
+  function replay() { introT0 = -1; asm = 0; last = 0; cache = []; G.h = 0; kick(); }
+  if (window.MutationObserver) new MutationObserver(function () { if (!sc.hidden) replay(); }).observe(sc, { attributes: true, attributeFilter: ['hidden'] });
   sc.addEventListener('scroll', kick, { passive: true });
   window.addEventListener('resize', function () { G.h = 0; kick(); });
   if (window.ResizeObserver) new ResizeObserver(function () { G.h = 0; kick(); }).observe(sc);
