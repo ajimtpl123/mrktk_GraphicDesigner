@@ -236,7 +236,7 @@
           <span class="f-btn">Open folder &rarr;</span>
         </div>
       </a>
-      <a class="folder" href="#" data-folder="illustration" style="--i:4; --c1:#F22DAA; --c2:#B14CFF; --fg:#FFFFFF; --fg2:#0D0D0E">
+      <a class="folder" href="#" data-showcase="illustration" style="--i:4; --c1:#F22DAA; --c2:#B14CFF; --fg:#FFFFFF; --fg2:#0D0D0E">
         <span class="f-tab">Folder 05</span>
         <div class="f-media">
           <!-- <img decoding="async" loading="lazy" src="images/illustration.jpg" alt="Digital Illustration"> -->
@@ -463,7 +463,7 @@
 <div class="sc" id="showcase-poster" data-hash="#feed-poster" role="dialog" aria-modal="true" aria-label="Feed Design &amp; Posters Design" hidden>
   <button class="sc-x" type="button">&larr; Back to work</button>
   <!-- ===== DESAIN FEED (sekarang ada di folder 04: Feed Design & Posters Design) =====
-       Begitu folder dibuka, poster terbang masuk Begitu folder dibuka, poster langsung tersusun melingkar (silinder) lalu berputar merakit jadi silinder (otomatis), lalu berputar 360 derajat mengikuti scroll,
+       Begitu folder dibuka, poster terbang masuk & merakit jadi silinder (otomatis), lalu berputar 360 derajat mengikuti scroll,
        kemudian menampilkan detail tiap poster satu per satu (poster di depan menghadap layar dan membesar). Semua dihitung di js/script.js (cari "Desain feed").
        GANTI/TAMBAH POSTER: gambar ada di images/feeds/ (feed-01.webp ... urut). Tambah/hapus/pindahkan blok kartu (satu <div class="fd-card"> per poster, tulis alamat gambar kecil di data-src & gambar besar di data-hi); jumlah & urutan mengikuti blok. -->
   <section class="fd" id="feeds" aria-label="Feed designs">
@@ -516,6 +516,40 @@
       </div>
     </div>
   </section>
+</div>
+
+<!-- ===== FOLDER 05: DIGITAL ILLUSTRATION (carousel ilustrasi: background berganti warna, gambar masuk/keluar bergantian) =====
+     Satu <li> di dalam <ul class="il-data"> = satu ilustrasi. Jumlah & urutan mengikuti baris <li> (minimal 2).
+       data-cut    gambar ilustrasi UTAMA, sebaiknya PNG/WebP dengan latar transparan (tanpa background). Taruh di images/illustration/ lalu tulis namanya saja, mis. ill-01.png
+       data-scene  (opsional) gambar kecil di kartu kiri. Kalau kosong, otomatis memakai data-cut
+       data-link   (opsional) gambar ukuran penuh yang dibuka tombol "View artwork". Kalau kosong, memakai data-cut
+       data-bg     warna background halaman,  data-circle  warna lingkaran besar di belakang (pilih yang sedikit lebih gelap dari data-bg)
+       data-name   judul ilustrasi,  data-desc  deskripsi singkat (2-3 kalimat)
+     Selama data-cut masih kosong, yang tampil adalah gambar placeholder bergaris putus-putus. Semua gerakannya ada di js/script.js (cari "Digital Illustration"). -->
+<div class="sc il" id="showcase-illustration" data-hash="#illustration" role="dialog" aria-modal="true" aria-label="Digital Illustration" hidden>
+  <button class="sc-x" type="button">&larr; Back to work</button>
+  <ul class="il-data" hidden>
+    <li data-bg="#E8321F" data-circle="#C41A10" data-cut="" data-scene="" data-link="" data-name="Illustration 01" data-desc="Write a short description of this illustration here: who or what it shows, the story behind it, and the tools you used."></li>
+    <li data-bg="#2B45FF" data-circle="#1B2FD1" data-cut="" data-scene="" data-link="" data-name="Illustration 02" data-desc="Write a short description of this illustration here: who or what it shows, the story behind it, and the tools you used."></li>
+    <li data-bg="#B14CFF" data-circle="#8A2BE2" data-cut="" data-scene="" data-link="" data-name="Illustration 03" data-desc="Write a short description of this illustration here: who or what it shows, the story behind it, and the tools you used."></li>
+    <li data-bg="#00A99D" data-circle="#007F76" data-cut="" data-scene="" data-link="" data-name="Illustration 04" data-desc="Write a short description of this illustration here: who or what it shows, the story behind it, and the tools you used."></li>
+  </ul>
+  <div class="il-stage">
+    <i class="il-dots" aria-hidden="true"></i>
+    <i class="il-ring" aria-hidden="true"></i>
+    <i class="il-circle" aria-hidden="true"></i>
+    <div class="il-slides"></div>
+    <p class="il-crumb">Work <span>/</span> <b>Digital Illustration</b></p>
+    <div class="il-right">
+      <p class="il-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 6.5 5.5 11.2 12 12-6.5.8-11.2 5.5-12 12-.8-6.5-5.5-11.2-12-12C6.5 11.2 11.2 6.5 12 0z"/></svg>Meet the<br>character</p>
+      <div class="il-thumbs"></div>
+      <div class="il-ctl">
+        <button class="il-prev" type="button" aria-label="Previous illustration">&larr;</button>
+        <button class="il-next" type="button" aria-label="Next illustration">&rarr;</button>
+        <span class="il-count" aria-live="polite"><b>01</b> / 04</span>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="sc" id="showcase-merch" data-hash="#merch" role="dialog" aria-modal="true" aria-label="Merch and clothing design" hidden>
