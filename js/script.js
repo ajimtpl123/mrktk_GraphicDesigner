@@ -1132,3 +1132,118 @@ if (hasMouse) {
   }, { threshold: .6 }).observe(box);
   else units.forEach(function (u) { u.live.textContent = u.full; });
 })();
+
+
+/* ===== 3e. Showcase Digital Illustration (folder 05) =====
+   Carousel ilustrasi: klik panah / gambar kecil di kanan, tombol keyboard kiri-kanan, geser (swipe) di HP, atau scroll mouse.
+   Saat berganti: warna background berubah pelan, ilustrasi lama meluncur keluar ke bawah-kiri, ilustrasi baru meluncur masuk dari bawah-kanan,
+   dan teks di kiri naik bergantian. Isinya (gambar, warna, nama, deskripsi) diatur di index.html (cari "FOLDER 05"). */
+(function () {
+  var sc = document.getElementById('showcase-illustration'); if (!sc) return;
+  var DIR = 'images/illustration/';
+  var AUTOPLAY_MS = 0;      /* 0 = tidak jalan sendiri. Isi mis. 5000 supaya ganti otomatis tiap 5 detik */
+  var SWAP_MS = 760;        /* lama satu pergantian (milidetik); samakan dengan durasi animasi di CSS kalau diubah */
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var data = [].map.call(sc.querySelectorAll('.il-data > li'), function (li) {
+    var d = li.dataset;
+    return { bg: d.bg || '#2B45FF', circle: d.circle || '#1B2FD1', cut: d.cut ? DIR + d.cut : '', scene: d.scene ? DIR + d.scene : '',
+             link: d.link ? DIR + d.link : '', name: d.name || '', desc: d.desc || '' };
+  });
+  var n = data.length; if (n < 2) return;
+
+  var stage = sc.querySelector('.il-stage'), slidesBox = sc.querySelector('.il-slides'), circle = sc.querySelector('.il-circle'),
+      thumbsBox = sc.querySelector('.il-thumbs'), countB = sc.querySelector('.il-count b'), countT = sc.querySelector('.il-count');
+  var slides = [], thumbs = [], cur = -1, busy = false, want = null, timer = 0, swapTimer = 0;
+  var pad = function (v) { return (v < 10 ? '0' : '') + v; };
+
+  /* gambar placeholder (garis putus-putus) selama gambar asli belum diisi */
+  function ph(kind, c) {
+    var svg = kind === 'cut'
+      ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800"><g fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-dasharray="14 12"><circle cx="300" cy="250" r="130"/><path d="M60 800C60 560 170 470 300 470C430 470 540 560 540 800Z"/></g><text x="300" y="650" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="700" fill="#fff">Your illustration here</text><text x="300" y="692" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#fff" opacity=".8">PNG with transparent background</text></svg>'
+      : '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320"><rect width="400" height="320" fill="' + c + '"/><circle cx="200" cy="130" r="58" fill="rgba(255,255,255,.35)"/><path d="M70 320C70 220 135 195 200 195C265 195 330 220 330 320Z" fill="rgba(255,255,255,.35)"/></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function img(src, alt) { var i = new Image(); i.src = src; i.alt = alt || ''; i.decoding = 'async'; i.draggable = false; return i; }
+  var thumbSrc = function (d) { return d.scene || d.cut || ph('scene', d.circle); };
+
+  data.forEach(function (d) {
+    var s = el('div', 'il-slide'), cw = el('div', 'il-cutwrap'), left = el('div', 'il-left'), card = el('div', 'il-card');
+    var cut = img(d.cut || ph('cut'), d.name); cut.className = 'il-cut'; cw.appendChild(cut);
+    card.appendChild(img(thumbSrc(d), '')); left.appendChild(card);
+    left.appendChild(el('h3', 'il-name', d.name)); left.appendChild(el('p', 'il-desc', d.desc));
+    var big = d.link || d.cut;
+    if (big) { var a = el('a', 'il-btn', 'View artwork'); a.href = big; a.target = '_blank'; a.rel = 'noopener'; left.appendChild(a); }
+    s.appendChild(cw); s.appendChild(left); slidesBox.appendChild(s); slides.push(s);
+  });
+  for (var k = 0; k < Math.min(2, n - 1); k++) {
+    var b = el('button', 'il-th'); b.type = 'button'; b.appendChild(img('', '')); thumbsBox.appendChild(b); thumbs.push(b);
+    b.addEventListener('click', function () { var j = +this.dataset.go; go(j, 1); arm(); });
+  }
+  countT.lastChild.nodeValue = ' / ' + pad(n);
+
+  function setThumbs(animate) {
+    thumbs.forEach(function (b, k) {
+      var j = (cur + 1 + k) % n, d = data[j], im = b.firstChild;
+      b.dataset.go = j; b.setAttribute('aria-label', 'Show ' + d.name); im.src = thumbSrc(d);
+      if (animate && !reduce) { b.classList.remove('swap'); void b.offsetWidth; b.style.setProperty('--d', (k * .08) + 's'); b.classList.add('swap'); im.style.animationDelay = (k * .08) + 's'; }
+    });
+  }
+  function paint(i, instant) {
+    var d = data[i];
+    if (instant) { sc.classList.add('no-t'); circle.classList.add('no-t'); }
+    sc.style.backgroundColor = d.bg; circle.style.backgroundColor = d.circle;
+    if (instant) { void sc.offsetWidth; sc.classList.remove('no-t'); circle.classList.remove('no-t'); }
+    circle.classList.remove('pulse'); void circle.offsetWidth; if (!reduce) circle.classList.add('pulse');
+    countB.textContent = pad(i + 1);
+  }
+
+  function go(i, dir) {
+    i = ((i % n) + n) % n; if (i === cur) return;
+    if (busy) { want = { i: i, dir: dir }; return; }
+    dir = dir || 1; sc.style.setProperty('--dir', dir);
+    var old = slides[cur], nw = slides[i];
+    busy = true;
+    if (old) { old.classList.remove('is-active'); old.classList.add('is-out'); }
+    nw.classList.remove('is-out'); nw.classList.add('is-active');
+    cur = i; paint(i, false); setThumbs(true);
+    clearTimeout(swapTimer);
+    swapTimer = setTimeout(function () {
+      if (old) old.classList.remove('is-out');
+      busy = false; if (want) { var w = want; want = null; go(w.i, w.dir); }
+    }, reduce ? 0 : SWAP_MS);
+  }
+  var next = function () { go(cur + 1, 1); }, prev = function () { go(cur - 1, -1); };
+  function arm() { clearInterval(timer); if (AUTOPLAY_MS > 0 && !sc.hidden) timer = setInterval(next, AUTOPLAY_MS); }
+
+  /* buka / tutup folder: mulai lagi dari ilustrasi pertama dengan animasi masuk */
+  function start() {
+    clearTimeout(swapTimer); busy = false; want = null; cur = -1;
+    slides.forEach(function (s) { s.classList.remove('is-active', 'is-out'); });
+    void sc.offsetWidth;
+    sc.style.setProperty('--dir', 1);
+    data.forEach(function (d) { var p = new Image(); p.src = d.cut || ''; });     /* muat lebih dulu supaya tidak patah-patah */
+    cur = 0; slides[0].classList.add('is-active'); paint(0, true); setThumbs(false); arm();
+  }
+  function stop() { clearInterval(timer); clearTimeout(swapTimer); busy = false; want = null; cur = -1; slides.forEach(function (s) { s.classList.remove('is-active', 'is-out'); }); }
+  if (window.MutationObserver) new MutationObserver(function () { if (sc.hidden) stop(); else start(); }).observe(sc, { attributes: true, attributeFilter: ['hidden'] });
+
+  sc.querySelector('.il-next').addEventListener('click', function () { next(); arm(); });
+  sc.querySelector('.il-prev').addEventListener('click', function () { prev(); arm(); });
+  document.addEventListener('keydown', function (e) {
+    if (sc.hidden) return;
+    if (e.key === 'ArrowRight') { next(); arm(); } else if (e.key === 'ArrowLeft') { prev(); arm(); }
+  });
+  var wheelAt = 0;
+  sc.addEventListener('wheel', function (e) {
+    var now = Date.now(); if (now - wheelAt < 800 || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 20) return;
+    wheelAt = now; if ((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) > 0) next(); else prev(); arm();
+  }, { passive: true });
+  var sx = null;
+  stage.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') sx = e.clientX; });
+  stage.addEventListener('pointerup', function (e) {
+    if (sx === null) return; var dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) { if (dx < 0) next(); else prev(); arm(); }
+  });
+})();
