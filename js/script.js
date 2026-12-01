@@ -935,7 +935,7 @@ if (hasMouse) {
    Desain feed (folder 04: Feed Design & Posters Design): silinder poster langsung tampil -> berputar -> detail tiap poster
    Semua dikendalikan oleh scroll di dalam folder (#showcase-poster). Tidak butuh library lain.
    Alur (satuan "layar" = tinggi layar yang di-scroll):
-     (waktu)     begitu folder dibuka, poster terbang masuk & merakit jadi silinder otomatis (INTRO_MS)
+     0           silinder poster sudah tersusun & tampil begitu folder dibuka
      0 - 3.0     silinder berputar PERSIS 360 derajat
      2.5 - 3.0   kamera turun, poster pertama menghadap layar & membesar
      3.0 - ...   detail: tiap poster bergantian maju ke depan, menghadap layar, jauh lebih besar dari yang lain
@@ -954,8 +954,7 @@ if (hasMouse) {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- ATUR DI SINI ---------- */
-    var INTRO_MS = 1700;    // lama animasi poster terbang masuk & merakit jadi silinder saat folder dibuka (otomatis, tanpa scroll)
-  var T_SPIN0 = 0;        // mulai berputar (0 = langsung saat mulai di-scroll)
+    var T_SPIN0 = 0;        // mulai berputar (0 = langsung saat mulai di-scroll)
   var T_SPIN1 = 3.0;      // selesai berputar 360 derajat (sekaligus awal bagian detail)
   var T_D0 = 2.5;         // mulai turun kamera & poster pertama maju
   var PER = 0.42;         // jarak scroll untuk tiap poster di bagian detail (makin besar = makin lama tiap poster)
@@ -967,7 +966,6 @@ if (hasMouse) {
   var total = T_SPIN1 + (N - 1 + 0.7) * PER + T_END;
   var G = { w: 0, h: 0, ch: 0, cw: 0, Rc: 0, zp: 0, sp: 1, P: 1800, tilt: TILT_D, rs: 1.8 };
   var cur = 0, prevCur = 0, last = 0, raf = 0, parked = false, inited = false;
-  var asm = 0, introT0 = -1;                             // asm: 0 -> 1 progres animasi masuk (berdasarkan waktu)
   var cache = [];                                        // opacity terakhir tiap kartu (hemat tulis style)
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1006,7 +1004,7 @@ if (hasMouse) {
     glow2.style.transform = 'translate3d(' + (-u * 14).toFixed(1) + 'px,' + (u * 10).toFixed(1) + 'px,0)';
     // ----- silinder -----
     fx.style.visibility = 'visible';
-    floor.style.opacity = asm.toFixed(2);
+    floor.style.opacity = '1';
     var d = ss((u - T_D0) / (T_SPIN1 - T_D0));                          // 0 = silinder, 1 = mode detail
     var theta, idx = 0;
     if (u < T_SPIN1) { theta = -360 * easeIO((u - T_SPIN0) / (T_SPIN1 - T_SPIN0)); }
@@ -1020,18 +1018,16 @@ if (hasMouse) {
     var RS = lerp(1, G.rs, d), CS = lerp(1, 0.8, d), P = G.P;
     for (var i = 0; i < N; i++) {
       var phi = (((i * STEP + theta) % 360) + 540) % 360 - 180, pr = phi * RAD;
-      var aA = clamp(asm * 1.5 - (i / N) * 0.5, 0, 1);                    // tiap poster masuk bergantian
-      var rr = G.Rc * RS * lerp(0.25, 1, aA);
-      var x = rr * Math.sin(pr), z = rr * Math.cos(pr), y = (1 - aA) * 0.18 * G.h;
-      var psi = phi - 90, s = lerp(0.55, 1, aA) * CS;
+      var rr = G.Rc * RS;
+      var x = rr * Math.sin(pr), z = rr * Math.cos(pr), y = 0;
+      var psi = phi - 90, s = CS;
       var f = d * ss(1 - Math.abs(phi) / STEP);                           // seberapa "maju ke depan" poster ini
       if (f > 0) { x = lerp(x, 0, f); z = lerp(z, G.zp, f); psi = lerp(psi, 0, f); s = lerp(s, G.sp, f); }
       var sr = Math.sin(psi * RAD), cr = Math.cos(psi * RAD);
       if (-x * sr + (P - z) * cr < 0) psi += 180;                         // sisi yang menghadap kamera selalu menampilkan poster (tidak terbalik)
       var el = cards[i];
       el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(1) + 'px) rotateY(' + psi.toFixed(2) + 'deg) scale(' + s.toFixed(4) + ')';
-      var op = clamp(aA * 1.6, 0, 1); op = op >= 0.995 ? 1 : +op.toFixed(2);
-      if (cache[i] !== op) { cache[i] = op; el.style.opacity = op; }
+      if (cache[i] !== 1) { cache[i] = 1; el.style.opacity = 1; }
       var depth = (1 - Math.cos(pr)) / 2, dim = (1 - d) * 0.45 * depth + d * (1 - f) * 0.5;
       el.style.setProperty('--dim', dim.toFixed(3));
     }
@@ -1051,15 +1047,13 @@ if (hasMouse) {
     var target = (sr.top - tr.top) / G.h;
     var dt = last ? Math.min((t - last) / 1000, 0.1) : 0.016; last = t;
     if (!inited) { cur = target; inited = true; }
-    if (introT0 < 0) introT0 = t;
-    asm = reduce ? 1 : easeOut((t - introT0) / INTRO_MS);
     prevCur = cur;
     cur = (reduce || sc.hasAttribute('data-fd-instant')) ? target : cur + (target - cur) * (1 - Math.exp(-dt * 9));
     if (Math.abs(target - cur) < 0.0004) cur = target;
     var vel = dt > 0 ? (cur - prevCur) / dt : 0;
     if (cur < -1.4 || cur > total + 1) { if (!parked) park(); }          // jauh dari layar: tidak perlu dihitung
     else { parked = false; draw(cur, vel); }
-    if (cur !== target || Math.abs(vel) > 0.01 || asm < 1) raf = requestAnimationFrame(frame); else last = 0;
+    if (cur !== target || Math.abs(vel) > 0.01) raf = requestAnimationFrame(frame); else last = 0;
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 
@@ -1079,8 +1073,6 @@ if (hasMouse) {
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) loadImgs(); }, { root: sc, rootMargin: '400% 0px 400% 0px' }).observe(root);
   else loadImgs();
 
-  function replay() { introT0 = -1; asm = 0; last = 0; cache = []; G.h = 0; kick(); }
-  if (window.MutationObserver) new MutationObserver(function () { if (!sc.hidden) replay(); }).observe(sc, { attributes: true, attributeFilter: ['hidden'] });
   sc.addEventListener('scroll', kick, { passive: true });
   window.addEventListener('resize', function () { G.h = 0; kick(); });
   if (window.ResizeObserver) new ResizeObserver(function () { G.h = 0; kick(); }).observe(sc);
@@ -1132,7 +1124,6 @@ if (hasMouse) {
   }, { threshold: .6 }).observe(box);
   else units.forEach(function (u) { u.live.textContent = u.full; });
 })();
-
 
 /* ===== 3e. Showcase Digital Illustration (folder 05) =====
    Carousel ilustrasi: klik panah / gambar kecil di kanan, tombol keyboard kiri-kanan, geser (swipe) di HP, atau scroll mouse.
