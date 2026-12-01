@@ -778,7 +778,7 @@ img { max-width: 100%; }
    Folder 05 (Digital Illustration): carousel ilustrasi.
    Background berganti warna, ilustrasi lama meluncur keluar, yang baru meluncur masuk.
    ===================================================================== */
-.sc.il { display: block; overflow: hidden; background: #E8321F; color: #fff; transition: background-color .9s cubic-bezier(.4,0,.2,1); }
+.sc.il { overflow: hidden; background: #E8321F; color: #fff; transition: background-color .9s cubic-bezier(.4,0,.2,1); }
 .sc.il.no-t { transition: none; }
 .il-stage { position: absolute; inset: 0; overflow: hidden; font-family: var(--head); }
 .il-dots { position: absolute; inset: 0; background: radial-gradient(rgba(255,255,255,.1) 1.6px, transparent 2.3px) 0 0 / 34px 34px; -webkit-mask-image: radial-gradient(circle at 50% 55%, #000 0, transparent 72%); mask-image: radial-gradient(circle at 50% 55%, #000 0, transparent 72%); pointer-events: none; }
